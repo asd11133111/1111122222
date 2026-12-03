@@ -12,6 +12,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Randomblock1/theos-action@v1
 
+      # 先确认源文件都在，缺文件时直接说清楚，而不是让 make 报 "_main 未定义"
+      - name: Preflight 检查源文件
+        run: |
+          echo "=== 仓库根目录 ==="
+          ls -la
+          echo "=== Sources 目录 ==="
+          ls -la Sources || true
+          missing=0
+          for f in main.m XWAppDelegate.m XWViewController.m XWRootHelper.m; do
+            if [ ! -f "Sources/$f" ]; then
+              echo "::error::缺少 Sources/$f"
+              if [ -f "$f" ]; then
+                echo "::error::$f 被放在了仓库根目录，请移动进 Sources 文件夹"
+              fi
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::正确结构：仓库根目录有 Makefile，Sources/ 文件夹里有 4 个 .m 文件"
+            exit 1
+          fi
+          echo "源文件齐全"
+
       - name: Build IPA
         run: make clean && make package FINALPACKAGE=1
 
