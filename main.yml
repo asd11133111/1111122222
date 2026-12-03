@@ -1,0 +1,39 @@
+name: Build 监管开关 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Randomblock1/theos-action@v1
+
+      - name: Build IPA
+        run: make clean && make package FINALPACKAGE=1
+
+      # 只改文件名，不碰包内内容
+      - name: Rename IPA
+        run: |
+          ver=$(python3 -c "import plistlib; print(plistlib.load(open('Resources/Info.plist','rb'))['CFBundleShortVersionString'])")
+          old=$(ls packages/*.ipa | head -n1)
+          mv -f "$old" "packages/小旺数码-监管开关-v${ver}.ipa"
+
+      - name: Make TIPA
+        run: cp -f packages/*.ipa "packages/小旺数码-监管开关.tipa"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: 小旺数码-监管开关
+          path: |
+            packages/*.ipa
+            packages/*.tipa
+          if-no-files-found: error
+
+      # 防止 303：确认 Info.plist 的 CFBundleExecutable 与实际二进制一致
+      - name: Verify
+        run: python3 tools/verify_ipa.py packages/*.ipa

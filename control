@@ -1,0 +1,8 @@
+Package: com.xiaowang.supervision
+Name: 小旺数码-监管开关
+Version: 1.0
+Architecture: iphoneos-arm
+Description: 小旺数码 · 监管开关（免激活 / TrollStore root）
+Maintainer: 库克远房老表 · 微信号 13319551049
+Author: 小旺数码
+Section: Utilities
